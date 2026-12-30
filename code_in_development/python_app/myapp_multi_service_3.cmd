@@ -1,0 +1,4 @@
+title Your Python App - MANGO
+cd /d "%~dp0"
+py myapp_multi_service.py "MANGO" "info" 3
+cmd /k

@@ -13,7 +13,9 @@
 		<Property Name="server.vi.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="specify.custom.address" Type="Bool">false</Property>
 		<Item Name="ex5_sharedlog.vi" Type="VI" URL="../ex5_sharedlog.vi"/>
+		<Item Name="ex6_multi_service.vi" Type="VI" URL="../ex6_multi_service.vi"/>
 		<Item Name="pythonq.lvlib" Type="Library" URL="../pylabview/pythonq.lvlib"/>
+		<Item Name="pytools.lvlib" Type="Library" URL="../pytools/pytools.lvlib"/>
 		<Item Name="Dependencies" Type="Dependencies">
 			<Item Name="vi.lib" Type="Folder">
 				<Item Name="Application Directory.vi" Type="VI" URL="/&lt;vilib&gt;/Utility/file.llb/Application Directory.vi"/>
@@ -51,6 +53,7 @@
 				<Item Name="DialogType.ctl" Type="VI" URL="/&lt;vilib&gt;/Utility/error.llb/DialogType.ctl"/>
 				<Item Name="General Error Handler.vi" Type="VI" URL="/&lt;vilib&gt;/Utility/error.llb/General Error Handler.vi"/>
 				<Item Name="Simple Error Handler.vi" Type="VI" URL="/&lt;vilib&gt;/Utility/error.llb/Simple Error Handler.vi"/>
+				<Item Name="High Resolution Relative Seconds.vi" Type="VI" URL="/&lt;vilib&gt;/Utility/High Resolution Relative Seconds.vi"/>
 			</Item>
 			<Item Name="PythonVersionsEnum.ctl" Type="VI" URL="/C/Program Files (x86)/National Instruments/LabVIEW 2022/examples/Connectivity/Python/support/PythonVersionsEnum.ctl"/>
 			<Item Name="ToPythonVersionString.vi" Type="VI" URL="/C/Program Files (x86)/National Instruments/LabVIEW 2022/examples/Connectivity/Python/support/ToPythonVersionString.vi"/>

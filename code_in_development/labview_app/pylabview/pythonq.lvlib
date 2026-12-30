@@ -12,6 +12,8 @@ Copyright (c) 2026 jeff morgan</Property>
 	<Property Name="NI.Lib.Version" Type="Str">1.0.0.0</Property>
 	<Property Name="NI.LV.All.SourceOnly" Type="Bool">true</Property>
 	<Property Name="NI.SortType" Type="Int">3</Property>
+	<Item Name="initialise.vi" Type="VI" URL="../initialise.vi"/>
+	<Item Name="initialise_obj.vi" Type="VI" URL="../initialise_obj.vi"/>
 	<Item Name="connect.vi" Type="VI" URL="../connect.vi"/>
 	<Item Name="deque.vi" Type="VI" URL="../deque.vi"/>
 	<Item Name="count.vi" Type="VI" URL="../count.vi"/>
@@ -19,8 +21,10 @@ Copyright (c) 2026 jeff morgan</Property>
 	<Item Name="flush.vi" Type="VI" URL="../flush.vi"/>
 	<Item Name="enque.vi" Type="VI" URL="../enque.vi"/>
 	<Item Name="py_cluster.ctl" Type="VI" URL="../py_cluster.ctl"/>
+	<Item Name="py_msg_lv.ctl" Type="VI" URL="../py_msg_lv.ctl"/>
+	<Item Name="py_msg_out.ctl" Type="VI" URL="../py_msg_out.ctl"/>
 	<Item Name="py_session.ctl" Type="VI" URL="../py_session.ctl"/>
+	<Item Name="py_msg_meta.ctl" Type="VI" URL="../py_msg_meta.ctl"/>
 	<Item Name="py_result.ctl" Type="VI" URL="../py_result.ctl"/>
-	<Item Name="py_msg.ctl" Type="VI" URL="../py_msg.ctl"/>
 	<Item Name="pyQaccess.py" Type="Document" URL="../pyQaccess.py"/>
 </Library>

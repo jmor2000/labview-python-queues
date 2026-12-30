@@ -1,3 +1,4 @@
 title Your Python App - Banana
-py myapp_sharedlog.py "Banana"
+cd /d "%~dp0"
+py myapp_sharedlog.py "Banana" "debug"
 cmd /k
