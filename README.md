@@ -1,4 +1,4 @@
-# Labview Python Bridge
+# Labview Python Queues
 Connect labview apps with python apps in realtime with multi-processing data queues.
 
 ![alt text](docs/images/banner.png)
@@ -11,7 +11,7 @@ While LabVIEW provides native tools for executing Python code, connecting live L
 
 ## 🔧 How does it work?
 ### Code basic
-This Labview-Python-Bridge is lightweight, by taking advantage of native libraries in python and labview to provide bi-directional data communication via global data queues.
+The Labview-Python-Queues is lightweight, by taking advantage of native libraries in python and labview to provide bi-directional data communication via global data queues.
 - Python - native [multiprocessing library](https://docs.python.org/3/library/multiprocessing.html)
 - Labview - native [python functions](https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/menus/categories/computer/python-node-mnu.html)
 
