@@ -1,7 +1,7 @@
 # Labview Python Queues
 Connect labview apps with python apps in realtime with multi-processing data queues.
 
-![alt text](docs/images/banner2.png)
+![alt text](docs/images/banner2.jpeg)
 
 brought to you by [Awaken IoT](https://awakeniot.com/)
 
