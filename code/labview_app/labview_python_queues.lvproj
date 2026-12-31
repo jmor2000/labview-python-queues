@@ -12,6 +12,7 @@
 		<Property Name="server.vi.callsEnabled" Type="Bool">true</Property>
 		<Property Name="server.vi.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="specify.custom.address" Type="Bool">false</Property>
+		<Item Name="ex1_call_collect.vi" Type="VI" URL="../ex1_call_collect.vi"/>
 		<Item Name="ex5_sharedlog.vi" Type="VI" URL="../ex5_sharedlog.vi"/>
 		<Item Name="ex6_multi_service.vi" Type="VI" URL="../ex6_multi_service.vi"/>
 		<Item Name="pythonq.lvlib" Type="Library" URL="../pylabview/pythonq.lvlib"/>

@@ -1,4 +1,4 @@
 title Your Python App - COCONUT
 cd /d "%~dp0"
-py myapp_multi_service.py "COCONUT" "info" 2
+py apps\\myapp_multi_service.py "COCONUT" "info" 2
 cmd /k

@@ -7,7 +7,7 @@ This project was created to help LabVIEW developers to bridge and expand their a
 While LabVIEW provides native tools for executing Python code, connecting live LabVIEW and Python applications in a fast, scalable way remains challenging. Until now!
 
 ## 🔧 How does it work?
-### Code basic
+### Code Example 1 - one to one app
 The Labview-Python-Queues is lightweight, by taking advantage of native libraries in python and labview to provide bi-directional data communication via global data queues.
 - Python - native [multiprocessing library](https://docs.python.org/3/library/multiprocessing.html)
 - Labview - native [python functions](https://www.ni.com/docs/en-US/bundle/labview-api-ref/page/menus/categories/computer/python-node-mnu.html)
@@ -17,7 +17,7 @@ The Labview-Python-Queues is lightweight, by taking advantage of native librarie
 - deploys a 'Global Queue Service' to run in parrallel to itself on startup.
 - listens to the 'data in' queue for data to process, and sends data back via the 'data out' queue.
 
-'Global Queue Service' aka the 'Bridge'
+'Global Queue Service'
 - hosts two data queues (In & Out) which can be accessed using the python "Lbv_Global_Que" class.
 - requirements to connect are IP Address, Network Port, Password (Auth), which are defined in 'Your-Python-App'.
 
@@ -55,34 +55,39 @@ Installation source:
 > It is possible to install python 3.9 on your host computer for 'Your-Labview-App' to utilise, while also installing a later version of python (e.g.3.13) which your 'Your-Python-App' will run on, all while maintaining communication between apps.
 
 ## ⚡ Getting Started in 60 seconds
-**1. Clone or Download the 'labview_python_bridge' repository to your computer**.</b>
+**1. Clone or Download the 'labview-python-queues' repository to your computer**.</b>
 
 **2. Go to: Python_app**.</b>
 ```
-labview_python_bridge-main\
-  code_basic\
-    python_app\
-      modules                 -> python "Global Queue Service" libraries
-      myapp.py                -> python example source code, can be run with VS Code
-      myapp_run.cmd           -> command line script to run python example script on Windows
-      myapp_run_hidden.ps1    -> powershell script to run python example script in the background on Windows
-
+labview-python-queues-main\
+  code\
+    apps\                      -> python apps
+      modules\                 -> python "Global Queue Service" libraries
+      *.py                     -> python apps examples
+    *.cmd                      -> command line script to run python example script on Windows
+    bench_mark.cmd
+    ex1_run_app.cmd
+    ex5_sharedlog_appA.cmd
+    ex5_sharedlog_appB.cmd
+    ex6_multi_service_1.cmd
+    ex6_multi_service_2.cmd
+    ex6_multi_service_3.cmd
 ```
 Example:
-* double click: myapp_run.cmd
+* double click: ex1_run_app.cmd
 * A terminal will pop up with "📥 System ready. Waiting for LabVIEW data...
 
 **3. Go to: Labview_app**.</b>
 ```
-labview_python_bridge-main\
-  code_basic\
+labview-python-queues-main\
+  code\
     labview_app\
-      python_labview_bridge.lvproj    -> 'Your-Labview-App' project
+      labview_python_queues.lvproj    -> 'Your-Labview-App' project
       pylabview                       -> pylabview "Global Queue Service" library
-      ex1,ex2,ex3....                 -> python example source code, can be run with Labview (open project first)
+      ex1,ex5,ex6                     -> python example source code, can be run with Labview (open project first)
 ```
 Example:  
-* double click: python_labview_bridge.lvproj
+* double click: labview_python_queues.lvproj
 * double click: ex1_call_collect.vi
 * click 'run' in labview
 
@@ -102,6 +107,18 @@ Example:
 > [!WARNING]
 > - Restarting 'Your-Python-App' will disconnect your 'Your-Labview-App', and destroy any data still in either queue.</br>
 > - Getting the conversion between Labview data types (e.g. Double, Flatten, etc) and Python data types can be a pain, I highly recommend sticking to JSON formats, as the data queues transfer 'String' data types.
+
+## ⚡ Advanced Examples
+
+![alt text](docs/images/code_adv.png)
+
+
+
+**Example 5**</b>
+
+
+
+**Example 6**</b>
 
 ## 👤 Author
 

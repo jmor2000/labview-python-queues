@@ -1,4 +1,4 @@
 title Your Python App - PINAPPLE
 cd /d "%~dp0"
-py myapp_multi_service.py "PINAPPLE" "info" 1
+py apps\\myapp_multi_service.py "PINAPPLE" "info" 1
 cmd /k
