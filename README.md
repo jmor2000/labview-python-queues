@@ -16,14 +16,17 @@ The Labview-Python-Queues is lightweight, by taking advantage of native librarie
 'Your-Python-App' 
 - deploys a 'Global Queue Service' to run in parrallel to itself on startup.
 - listens to the 'data in' queue for data to process, and sends data back via the 'data out' queue.
+- in example 1, the 'data in' que is Q#1 and 'data out' queue is Q#2
+- the 'Global Queue Service' hosts 10 queues in total 0...9
+- more advanced examples (5 & 6) make use of multiple queues.
 
 'Global Queue Service'
-- hosts two data queues (In & Out) which can be accessed using the python "Lbv_Global_Que" class.
+- hosts 10 queues, which can be accessed using the python "Lbv_Global_Que" class.
 - requirements to connect are IP Address, Network Port, Password (Auth), which are defined in 'Your-Python-App'.
 
 'Your-Labview-App'
 - connects to the 'Global Queue Service' and accesses the data queue by creating and interactive with python "Lbv_Global_Que" class object via Python functions called by Labview.
-- sends data yo python via the 'data in' queue, and listens to the 'data out' queue for data sent back.
+- sends data to python via the 'data in' (Q#1) queue, and listens to the 'data out' (Q#0) queue for data sent back.
 
 > [!NOTE]
 > 'Global Queue Service' can be access via a local network, as such 'Your-Python-App' doesn't need to run on the same computer as your 'Your-Labview-App' if you don't want it to.
@@ -110,7 +113,7 @@ Example:
 
 ## ⚡ Advanced Examples
 
-![alt text](docs/images/code_adv.png)
+![alt text](docs/images/diagram_code_adv.png)
 
 
 
