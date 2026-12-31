@@ -65,16 +65,17 @@ Installation source:
 labview-python-queues-main\
   code\
     apps\                      -> python apps
-      modules\                 -> python "Global Queue Service" libraries
-      *.py                     -> python apps examples
-    *.cmd                      -> command line script to run python example script on Windows
-    bench_mark.cmd
-    ex1_run_app.cmd
-    ex5_sharedlog_appA.cmd
-    ex5_sharedlog_appB.cmd
-    ex6_multi_service_1.cmd
-    ex6_multi_service_2.cmd
-    ex6_multi_service_3.cmd
+       *.cmd                      -> command line script to run python example script on Windows
+       bench_mark.cmd
+       ex1_run_app.cmd
+       ex5_sharedlog_appA.cmd
+       ex5_sharedlog_appB.cmd
+       ex6_multi_service_1.cmd
+       ex6_multi_service_2.cmd
+       ex6_multi_service_3.cmd
+       
+       modules\                 -> python "Global Queue Service" libraries
+          *.py                     -> python apps examples
 ```
 Example:
 * double click: ex1_run_app.cmd
