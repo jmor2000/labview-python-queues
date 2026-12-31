@@ -97,6 +97,8 @@ Example:
 **4. you should now see data passing to and from labview, have fun!**.</b>
 
 ## 📸 Demo
+Note this demo was recorded for version 1 of this repo</b>
+The steps to follow are the same, but the names of files may be different</b>
 ![alt text](docs/images/demo_basic.gif)
 
 > [!TIP]
