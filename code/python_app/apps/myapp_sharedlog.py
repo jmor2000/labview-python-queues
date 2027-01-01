@@ -64,7 +64,7 @@ def handle_message(raw_data, labview_log: SharedLog):
     meta_msg = gen_meta_template(timestamp=True)
     meta_msg['id']   = labview_log.name   # which app answered (e.g. "Apple")
     meta_msg['type'] = "data"
-    meta_msg['iref'] = "step-c"
+    meta_msg['iref'] = "step-abc"
     meta_msg['xref'] = xref               # echo LabVIEW's reference back
     data_msg = {"msg": newval}
     return json.dumps({"meta": meta_msg, "data": data_msg}), xref

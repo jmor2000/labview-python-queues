@@ -10,4 +10,5 @@
 		<Item Name="wrap_header.vi" Type="VI" URL="../wrap_header.vi"/>
 		<Item Name="wrap_pyq_data_msg.vi" Type="VI" URL="../wrap_pyq_data_msg.vi"/>
 	</Item>
+	<Item Name="log_data.ctl" Type="VI" URL="../log_data.ctl"/>
 </Library>
