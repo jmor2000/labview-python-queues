@@ -29,6 +29,7 @@ The Labview-Python-Queues is lightweight, by taking advantage of native librarie
 
 > [!NOTE]
 > 'Global Queue Service' can be access via a local network, as such 'Your-Python-App' doesn't need to run on the same computer as your 'Your-Labview-App' if you don't want it to.
+
 > [!NOTE]
 > 'Global Queue Service' hosts 10 queues in total 0...9, more advanced examples (5 & 6) make use of multiple queues.
 
