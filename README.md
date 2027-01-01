@@ -4,7 +4,7 @@ brought to you by [Awaken IoT](https://awakeniot.com/)
 
 ## 💡 Why does this project exist?
 This project was created to help LabVIEW developers to bridge and expand their applications with python's extensive open-source packages and gen AI coding capabilities.
-While LabVIEW provides native tools for executing Python code, connecting live LabVIEW and Python applications in a fast, scalable way remains challenging. Until now!
+While LabVIEW provides native tools for executing Python code, connecting live LabVIEW and Python applications in a fast, scalable way was challenging. Until now!
 
 ## 🔧 How does it work?
 ### Code Example 1 - one to one app
@@ -16,9 +16,8 @@ The Labview-Python-Queues is lightweight, by taking advantage of native librarie
 'Your-Python-App' 
 - deploys a 'Global Queue Service' to run in parrallel to itself on startup.
 - listens to the 'data in' queue for data to process, and sends data back via the 'data out' queue.
-- in example 1, the 'data in' que is Q#1 and 'data out' queue is Q#2
-- the 'Global Queue Service' hosts 10 queues in total 0...9
-- more advanced examples (5 & 6) make use of multiple queues.
+- in example 1, the 'data in' que is Q#1 and 'data out' queue is Q#0
+- simply, Your-Python-App receives data from Q#1, and Your-Labview-App receives data from Q#0
 
 'Global Queue Service'
 - hosts 10 queues, which can be accessed using the python "Lbv_Global_Que" class.
@@ -30,6 +29,8 @@ The Labview-Python-Queues is lightweight, by taking advantage of native librarie
 
 > [!NOTE]
 > 'Global Queue Service' can be access via a local network, as such 'Your-Python-App' doesn't need to run on the same computer as your 'Your-Labview-App' if you don't want it to.
+> [!NOTE]
+> 'Global Queue Service' hosts 10 queues in total 0...9, more advanced examples (5 & 6) make use of multiple queues.
 
 ![alt text](docs/images/diagram_code_basic.png)
 
@@ -86,9 +87,10 @@ Example:
 labview-python-queues-main\
   code\
     labview_app\
-      labview_python_queues.lvproj    -> 'Your-Labview-App' project
-      pylabview                       -> pylabview "Global Queue Service" library
-      ex1,ex5,ex6                     -> python example source code, can be run with Labview (open project first)
+      labview_python_queues.lvproj    -> 'Your-Labview-App' [project]
+      pylabview                       -> pylabview "Global Queue Service" [library]
+      pytools                         -> json msg commposition vi's, to send via the labview-python-queues [library]
+      ex1,ex5,ex6                     -> labview example vi's, be sure to run the python .cmd files first
 ```
 Example:  
 * double click: labview_python_queues.lvproj
@@ -99,7 +101,6 @@ Example:
 
 ## 📸 Demo
 Note this demo was recorded for version 1 of this repo</b>
-
 The steps to follow are the same, but the names of files may be different</b>
 ![alt text](docs/images/demo_basic.gif)
 
