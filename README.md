@@ -28,21 +28,31 @@ One Python installation is enough to get started.
 
 ## Run your first example
 
-**1. Download the project.** On GitHub, choose **Code > Download ZIP**, then unzip it.
+**1. Download the project.** 
+- On GitHub, choose **Code > Download ZIP**, then unzip it.
 
-**2. Start the Python app.** Open `code\python_app` and double-click `ex1_run_app.cmd`. Wait for this message, and leave the window open:
+**2. Start the Python app.** 
+- Open `code\python_app` and double-click `ex1_run_app.cmd`.
+- Wait for this message, and leave the window open:
 
 ```
 System ready. Waiting for LabVIEW data...
 ```
 
-**3. Open the LabVIEW project.** Open `code\labview_app` and double-click `labview_python_queues.lvproj`. In the project, open `ex1_call_collect.vi`.
+**3. Open the LabVIEW project.** 
+- Open `code\labview_app` and double-click `labview_python_queues.lvproj`.
+-  In the project, open `ex1_call_collect.vi`.
 
-**4. Run the VI.** Set **Python Version** to 3.9, then click **Run**.
+**4. Run the VI.** 
+- Set **Python Version** to 3.9, then click **Run**.
 
-**It works if each number you send comes back with 10 added.** For example, send 2 and you get 12.
+**It works if each number you send comes back with 10 added.** 
+- For example, send 2 and you get 12.
+- The ex1_call_collect.vi should display 2 sine waves, 1 sent, and 1 returned (+10)
 
-If something goes wrong, see [Troubleshooting](#troubleshooting). You can also watch a [short demo](docs/images/demo_basic.gif) (14 MB). It shows version 1, so some file names differ.
+If something goes wrong, see [Troubleshooting](#troubleshooting). 
+You can also watch a [short demo](docs/images/demo_basic.gif) (14 MB). 
+It shows version 1, so some file names differ.
 
 ## How it works
 
