@@ -2,9 +2,10 @@
 
 ![LabVIEW Python Queues: messages travel between LabVIEW and Python through queues](docs/images/banner2.jpeg)
 
-Connect a running LabVIEW app to a running Python app, and send messages both ways while both keep working.
+Connect a running LabVIEW app to a running Python app(s), and send messages both ways.
 
-Use it to add Python's packages and AI tools to your LabVIEW projects. It's free and open source, and there are no extra Python packages to install.
+Use it to add Python's packages and AI tools to your LabVIEW projects quickly and easily.
+It's free and open source, and there are no extra Python packages to install.
 
 Brought to you by [Awaken IoT](https://awakeniot.com/). 
 
