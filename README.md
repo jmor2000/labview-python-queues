@@ -6,7 +6,10 @@ Connect a running LabVIEW app to a running Python app, and send messages both wa
 
 Use it to add Python's packages and AI tools to your LabVIEW projects. It's free and open source, and there are no extra Python packages to install.
 
-Brought to you by [Awaken IoT](https://awakeniot.com/). Using version 1? Read the [upgrade notes](RELEASE_NOTES.md#upgrading-from-version-1) first.
+Brought to you by [Awaken IoT](https://awakeniot.com/). 
+
+> [!NOTE]
+Using version 1? Read [upgrade notes](RELEASE_NOTES.md#upgrading-from-version-1).
 
 ## What you need
 
