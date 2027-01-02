@@ -111,8 +111,8 @@ To run your copy, make a copy of `ex1_run_app.cmd` too and change the file name 
 
 ## Advanced examples
 > [!NOTE]
-- Close any other example apps (labview or python) first, because they use the same queues.
-- Examples 2 & 4 are no longer included in version 2
+> Close any other example apps (labview or python) first, because they use the same queues.
+> Examples 2 & 4 are no longer included in version 2
 
 ![Three Python apps share one queue server with a LabVIEW app. Each app has its own queue for requests, and all replies return on queue 0](docs/images/diagram_code_adv.png)
 
