@@ -109,21 +109,25 @@ To run your copy, make a copy of `ex1_run_app.cmd` too and change the file name 
 | `flush.vi` | Empties a queue |
 | `disconnect.vi` | Disconnects from the queue server |
 
-## More examples
-
-Start all the `.cmd` files for an example before you run its VI. Close any other example apps first, because they use the same queues. Examples 2 to 4 are no longer included.
+## Advanced examples
+> [!NOTE]
+- Close any other example apps (labview or python) first, because they use the same queues.
+- Examples 2 & 4 are no longer included in version 2
 
 ![Three Python apps share one queue server with a LabVIEW app. Each app has its own queue for requests, and all replies return on queue 0](docs/images/diagram_code_adv.png)
 
-### Example 5: two apps share the work
+### Example 5: Shared Logs
 
-Two copies of the same Python app, Apple and Banana, both read from queue 1. Whichever is free first takes the next message. Their replies and log messages both arrive in LabVIEW on queue 0.
+- Two copies of the same Python app, Apple and Banana, both read from queue 1.
+- Whichever is free first takes the next message.
+- Their replies and log messages both arrive in LabVIEW on queue 0.
 
 Run `ex5_sharedlog_appA.cmd` and `ex5_sharedlog_appB.cmd`, then `ex5_sharedlog.vi`.
 
-### Example 6: three different services
+### Example 6: Multi Service
 
-Three Python apps each do a different job. LabVIEW picks one by choosing its queue, and all replies and logs arrive on queue 0.
+- Three Python apps each do a different job.
+- LabVIEW picks one by choosing its queue, and all replies and logs arrive on queue 0.
 
 | App | Queue | What it does |
 |---|---|---|
@@ -172,4 +176,5 @@ The examples only accept connections from the same computer.
 
 Free to use under the [MIT licence](LICENSE).
 
-Built by [Jeff Morgan](https://www.linkedin.com/in/jeffrmorgan/) at [Awaken IoT](https://awakeniot.com/). If you're interested in tools like this, follow us on [LinkedIn](https://www.linkedin.com/company/awakeniot).
+Built by [Jeff Morgan](https://www.linkedin.com/in/jeffrmorgan/) at [Awaken IoT](https://awakeniot.com/). 
+If you're interested in tools like this, follow us on [LinkedIn](https://www.linkedin.com/company/awakeniot).
