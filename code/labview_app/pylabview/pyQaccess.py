@@ -4,12 +4,42 @@
 #..........................................................................
 # This code is to be used by labview to interact with the python data ques.
 #..........................................................................
+# NOTE: this file exists twice and both copies must stay identical:
+#   python_app/apps/modules/pyQaccess.py   and   labview_app/pylabview/pyQaccess.py
+# It must also run on Python 3.9 (LabVIEW). tests/test_bridge.py checks both.
+from multiprocessing import AuthenticationError
 from multiprocessing.managers import BaseManager
-import queue, json, socket
+import queue, json, threading
 from datetime import datetime
 from functools import wraps
 
+# NOTE: must match NUMBER_OF_QUEUES in pyQserver.py
 NUMBER_OF_QUEUES = 10
+
+class ConnectTimeout(Exception):
+    """The server did not answer in time."""
+
+def run_with_timeout(func, timeout):
+    """
+    Run func() on a helper thread and wait at most `timeout` seconds.
+    Raises ConnectTimeout if it is still running, or whatever func() raised.
+
+    multiprocessing always uses blocking sockets, so a socket timeout has no
+    effect on it. A call that never returns is left behind on its daemon thread.
+    """
+    errors = []
+    def work():
+        try:
+            func()
+        except Exception as exc:
+            errors.append(exc)
+    worker = threading.Thread(target=work, daemon=True)
+    worker.start()
+    worker.join(timeout)
+    if worker.is_alive():
+        raise ConnectTimeout()
+    if errors:
+        raise errors[0]
 
 # ---------------------------------------------------------------------------
 # Shared functions
@@ -39,36 +69,45 @@ for i in range(NUMBER_OF_QUEUES):
 # ----------------------------------------------------------------------------
 
 # Handles safe que operations and exceptions
-def _safe_queue_op(default_values={}):
+def _safe_queue_op(default_values=None):
+    default_values = default_values or {}
     def decorator(func):
         @wraps(func)
         def wrapper(self, qid=0, *args, **kwargs):
+            # fresh copy each call so callers can't mutate the shared default
+            dv = dict(default_values)
+
             # 1. Connection Check
             if not self.connected:
-                return gen_resp(False, err_code="not_connected", err_msg="not_connected"), default_values
+                return gen_resp(False, err_code="not_connected", err_msg="not_connected"), dv
 
-            # 2. Queue Ref
+            # 2. Queue Ref (reject out-of-range / negative / non-int ids)
+            try:
+                qid = int(qid)
+            except (TypeError, ValueError):
+                return gen_resp(False, err_code="bad_qid", err_msg=f"got {qid!r}"), dv
+            if not 0 <= qid < len(self.qbuffer):
+                return gen_resp(False, err_code="bad_qid",
+                                err_msg=f"got {qid!r}, valid 0..{len(self.qbuffer)-1}"), dv
             q = self.qbuffer[qid]
-            if q is None:
-                return gen_resp(False, err_code="bad_qid", err_msg=f"got {qid!r}"), default_values
 
             # 3. Execution & Exception Handling
             try:
                 return func(self, q, *args, **kwargs)
             except queue.Full:
-                return gen_resp(False, err_code="queue_full", err_msg="Queue is full."), default_values
+                return gen_resp(False, err_code="queue_full", err_msg="Queue is full."), dv
             
             except queue.Empty:
                 # Some functions (like flush) handle Empty as a success state
                 # If the function didn't catch it, we handle it as an error
-                return gen_resp(False, err_code="queue_empty", err_msg="Queue is empty / timeout reached."), default_values
+                return gen_resp(False, err_code="queue_empty", err_msg="Queue is empty / timeout reached."), dv
             
             except self._NETWORK_EXCS as exc:
                 self.connected = False
-                return gen_resp(False, err_code="network_error", err_msg=str(exc)), default_values
+                return gen_resp(False, err_code="network_error", err_msg=str(exc)), dv
             
             except Exception as exc:
-                return gen_resp(False, err_code="internal_error", err_msg=str(exc)), default_values
+                return gen_resp(False, err_code="internal_error", err_msg=str(exc)), dv
         return wrapper
     return decorator
 
@@ -100,43 +139,88 @@ class LabVIEWQueueClient:
 
     # -- functions : no-queue ----------------------------------------------------
 
-    def connect(self,ip: str, port: int, authkey: str, qout_id=0, timeout=5.0)-> bool:
-        """Establishes connection to the Queue Manager."""
+    def connect(self,ip: str, port: int, authkey: str, qout_id=0, timeout=5.0):
+        """
+        Establishes connection to the Queue Manager.
+        Returns (resp_tuple, {}). Safe to call again: any previous connection
+        state is discarded first.
+        """
         return_values = {} #None
+        self.disconnect()
+        if not 0 <= int(qout_id) < NUMBER_OF_QUEUES:
+            return gen_resp(False,err_code="bad_qid",err_msg=f"qout_id {qout_id!r} out of range"), return_values
         try:
             mgr = QueueManager(
                 address=(ip, port),
                 authkey=authkey.encode("utf-8"),
             )
-            old_to = socket.getdefaulttimeout()
-            socket.setdefaulttimeout(timeout)
-            try:
-                mgr.connect()
-            finally:
-                socket.setdefaulttimeout(old_to)
+            # proves the server is there, answering, and accepts our key
+            run_with_timeout(mgr.connect, timeout)
 
-            self._manager     = mgr
+            # The proxies must be created on THIS thread: each thread gets its
+            # own socket, and this is the thread that will use them.
+            qbuffer = []
             for qi in range(NUMBER_OF_QUEUES):
                 isok, que_i = self._get_queue_dynamically(mgr,f"lv_que_{qi}")
                 if isok != True:
                     return gen_resp(False,err_code="queue in-id",err_msg=f"failed to find queue id 'lv_que_{qi}'"), return_values
-                else:
-                    self.qbuffer.append(que_i)
-            self.qout_id   = qout_id
-            self.queue_out = self.qbuffer[qout_id]
+                qbuffer.append(que_i)
+
+            # commit state only once everything succeeded
+            self._manager  = mgr
+            self.qbuffer   = qbuffer
+            self.qout_id   = int(qout_id)
+            self.queue_out = self.qbuffer[self.qout_id]
 
             self._addr        = (ip, port)
             self._authkey_str = authkey
             self.connected    = True
             return gen_resp(True), return_values
 
+        except ConnectTimeout:
+            return gen_resp(False,err_code="timeout",
+                            err_msg=f"no answer from {ip}:{port} within {timeout} s"), return_values
+        except AuthenticationError as e:
+            return gen_resp(False,err_code="auth_failed",
+                            err_msg=f"{ip}:{port} rejected the password ({e})"), return_values
         except Exception as e:
             print(f"Connection failed: {e}")
             return gen_resp(False,err_code="Connection failed",err_msg=str(e)), return_values
 
+    def reset_connection(self):
+        """
+        Drop this thread's socket to the server so the next queue call opens a
+        fresh one. Needed after a call was interrupted mid-flight (e.g. Ctrl+C
+        during get): the late reply would otherwise be read as the answer to
+        the NEXT call. All proxies to one server share the per-thread socket.
+        Uses multiprocessing proxy internals (_tls); never raises.
+        """
+        for q in self.qbuffer:
+            try:
+                conn = q._tls.connection
+            except AttributeError:
+                continue
+            try:
+                conn.close()
+            except Exception:
+                pass
+            try:
+                del q._tls.connection
+            except AttributeError:
+                pass
+
     def disconnect(self):
         """Best-effort cleanup. Safe to call repeatedly. Never raises."""
         return_values = {} #None
+        self.reset_connection()
+        # By default each discarded proxy phones the server to say goodbye. If
+        # the server is gone that costs ~2 s per queue on Windows, so skip it
+        # (harmless: the server keeps its queues for its whole lifetime).
+        for q in self.qbuffer:
+            try:
+                q._close.cancel()
+            except AttributeError:
+                pass
         self.connected = False
         self.qout_id    = None
         self.queue_out = None
@@ -181,7 +265,7 @@ class LabVIEWQueueClient:
 # ===========================================================================
         
 # PY-LABVIEW-FUNCTIONS
-# used by LABVIEW to interact with the Lbv_Global_Que object
+# used by LABVIEW to interact with the LabVIEWQueueClient object
 
 def ObjInitialize():
     client_obj = LabVIEWQueueClient()

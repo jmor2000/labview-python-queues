@@ -17,6 +17,17 @@ import sys
 
 class QueueManager(BaseManager): pass
 
+# Share of a queue that log messages may fill; the rest is kept for replies.
+LOG_FILL_LIMIT = 0.8
+
+class SharedQueue(queue.Queue):
+    """A queue.Queue that can also refuse low priority items before it is full."""
+    def put_low_priority(self, item):
+        """Add item without waiting; raises queue.Full above LOG_FILL_LIMIT."""
+        if self.maxsize > 0 and self.qsize() >= self.maxsize * LOG_FILL_LIMIT:
+            raise queue.Full
+        self.put_nowait(item)
+
 # NOTE: must match NUMBER_OF_QUEUES in pyQaccess.py
 NUMBER_OF_QUEUES = 10
 
@@ -34,7 +45,7 @@ def shared_q_server(ip:str, port:int, key:str, que_size:int):
         # serves every client from threads inside this one process.
         # (multiprocessing.Queue would add a pipe + feeder thread per op,
         # make put() complete asynchronously, and break qsize() on macOS.)
-        ique = queue.Queue(maxsize=que_size)
+        ique = SharedQueue(maxsize=que_size)
         # Use 'q=ique' to bind the current queue to the lambda immediately
         QueueManager.register(f'lv_que_{i}', callable=lambda q=ique: q)
         print(f"lv_que_{i} <-")
@@ -201,7 +212,8 @@ class _QueueLogHandler(logging.Handler):
                  line_formatter: logging.Formatter):
         super().__init__()
         self._sender   = name
-        self._que      = que_out
+        # SharedQueue keeps room for replies; any other queue gets a plain put.
+        self._put      = getattr(que_out, "put_low_priority", None) or que_out.put_nowait
         self._line_fmt = line_formatter
         self.dropped   = 0       # records dropped because the queue was full
         self._failing  = False   # True after a non-Full error was reported
@@ -221,10 +233,11 @@ class _QueueLogHandler(logging.Handler):
             meta_data["xref"] = getattr(record, "xref", "")
 
             envelope = {"meta":meta_data,"data":data_data}
-            self._que.put(json.dumps(envelope), block=False)
+            self._put(json.dumps(envelope))
             self._failing = False
         except queue.Full:
-            # Nobody is reading the queue. Drop quietly (the terminal handler
+            # Nobody is reading the queue, or only the room kept for replies
+            # is left. Drop quietly (the terminal handler
             # still shows the line) instead of printing a traceback per record.
             self.dropped += 1
         except Exception:
@@ -303,18 +316,22 @@ class SharedLog():
         self._logger.setLevel(level)
         self._logger.propagate = False  # don't double-emit via root
 
-        # Guard against re-init: if a SharedLog with this name already exists
-        # we don't want to stack additional handlers on the same logger.
-        if not self._logger.handlers:
-            stream = logging.StreamHandler(sys.stdout)
-            stream.setFormatter(line_fmt)
-            self._logger.addHandler(stream)
+        # Python keeps one logger per name for the life of the process. Replace
+        # any handlers from an earlier SharedLog with this name, so lines are
+        # not doubled and go to the queue given here (e.g. after a reconnect).
+        for old in list(self._logger.handlers):
+            self._logger.removeHandler(old)
+            old.close()
 
-            qh = _QueueLogHandler(name, que_out, line_fmt)
-            # Drop runs of identical messages so the queue isn't flooded
-            # when a tight loop keeps logging the same error.
-            qh.addFilter(self._DropConsecutiveDuplicatesFilter())
-            self._logger.addHandler(qh)
+        stream = logging.StreamHandler(sys.stdout)
+        stream.setFormatter(line_fmt)
+        self._logger.addHandler(stream)
+
+        qh = _QueueLogHandler(name, que_out, line_fmt)
+        # Drop runs of identical messages so the queue isn't flooded
+        # when a tight loop keeps logging the same error.
+        qh.addFilter(self._DropConsecutiveDuplicatesFilter())
+        self._logger.addHandler(qh)
 
     # -- public API -----------------------------------------------------------
 

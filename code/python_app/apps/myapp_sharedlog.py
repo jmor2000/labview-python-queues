@@ -1,24 +1,8 @@
-import queue, json, time, logging
-from modules.pyQserver import start_server, SharedLog, gen_meta_template
+import queue, json, logging
+from modules.pyQlaunch import connect_or_start
+from modules.pyQserver import SharedLog, gen_meta_template
 from modules.pyQaccess import LabVIEWQueueClient
 import sys, traceback
-
-
-def connect_with_retry(client: LabVIEWQueueClient, ip: str, port: int, auth: str,
-                       out_qid: int, wait_s: float = 0.0, interval_s: float = 0.25) -> bool:
-    """
-    Connect the client, retrying for up to wait_s seconds (a freshly started
-    server needs a moment before it is listening). Returns True on success.
-    """
-    deadline = time.monotonic() + wait_s
-    while True:
-        resp, _ = client.connect(ip, port, auth, qout_id=out_qid, timeout=2.0)
-        if resp[0]:
-            return True
-        if time.monotonic() >= deadline:
-            print(f"connect failed: {resp[1]} - {resp[2]}")
-            return False
-        time.sleep(interval_s)
 
 
 def handle_message(raw_data, labview_log: SharedLog):
@@ -86,25 +70,11 @@ def main(app_name:str,log_level=logging.INFO):
                                    # read logs from that queue)
         "log_level": log_level, # logging.DEBUG also sends a line per message
     }
-    # 1. Connect Client ------------------------------------------
+    # 1. Connect Client (starts the shared server if there is none) ---
     client = LabVIEWQueueClient()
-    isconnected = connect_with_retry(
-        client, CONFIG["ip"], CONFIG["port"], CONFIG["auth"], CONFIG["out_qid"])
-
-    if not isconnected:
-        # 2. Start Server --------------------------------------------
-        # The server runs as its own detached process and outlives this app,
-        # so other apps sharing it are not cut off when this one exits.
-        py_que_server = start_server(CONFIG["ip"], CONFIG["port"], CONFIG["auth"], CONFIG["max_size"])
-        print(f"🚀 Server started on PID {py_que_server.pid} (Port {CONFIG['port']})")
-
-        # retry Connect Client (waits until the server is listening) ---
-        isconnected = connect_with_retry(
-            client, CONFIG["ip"], CONFIG["port"], CONFIG["auth"], CONFIG["out_qid"],
-            wait_s=CONFIG["connect_timeout"])
-
-    if not isconnected:
-        print("could not connect to or start the queue server")
+    if not connect_or_start(client, CONFIG["ip"], CONFIG["port"], CONFIG["auth"],
+                            CONFIG["out_qid"], CONFIG["max_size"],
+                            wait_s=CONFIG["connect_timeout"]):
         return
 
     q_in  = client.qbuffer[CONFIG["in_qid"]]
@@ -115,7 +85,7 @@ def main(app_name:str,log_level=logging.INFO):
     labview_log = SharedLog(app_name, q_log, level=CONFIG["log_level"])
     labview_log.info("System ready. Waiting for LabVIEW data...")
 
-    # 3. Processing Loop -----------------------------------------
+    # 2. Processing Loop -----------------------------------------
     dropped_replies = 0
     while True:
         try:
@@ -151,26 +121,19 @@ def main(app_name:str,log_level=logging.INFO):
             print(traceback.format_exc())
             break
     #<<<-----Processing Loop END
+    client.disconnect()
     print("end.")
 
+def parse_args(argv):
+    """
+    Every argument is optional:
+        py myapp_sharedlog.py <app name> <debug|info>
+    """
+    app_name  = argv[1] if len(argv) > 1 else "Your-Python-App"
+    log_level = logging.DEBUG if len(argv) > 2 and argv[2] == "debug" else logging.INFO
+    return app_name, log_level
+
 if __name__ == "__main__":
-
-    # Send a name to your python app
-    # py myapp_sharedlog.py "Apple"
-    # Apple is the name....
-    if len(sys.argv) > 0:
-        app_name = sys.argv[1]
-    else:
-        app_name = "Your-Python-App"
-
-    if len(sys.argv) > 1:
-        if sys.argv[2] == "debug":
-            debug_level = logging.DEBUG
-        else:
-            debug_level = logging.INFO
-    else:
-        debug_level = logging.INFO
-
-    print(app_name,"-",debug_level)
-
-    main(app_name, debug_level)
+    app_name, log_level = parse_args(sys.argv)
+    print(app_name,"-",log_level)
+    main(app_name, log_level)

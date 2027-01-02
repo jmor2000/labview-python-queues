@@ -4,17 +4,42 @@
 #..........................................................................
 # This code is to be used by labview to interact with the python data ques.
 #..........................................................................
+# NOTE: this file exists twice and both copies must stay identical:
+#   python_app/apps/modules/pyQaccess.py   and   labview_app/pylabview/pyQaccess.py
+# It must also run on Python 3.9 (LabVIEW). tests/test_bridge.py checks both.
+from multiprocessing import AuthenticationError
 from multiprocessing.managers import BaseManager
-import queue, json, socket, threading
+import queue, json, threading
 from datetime import datetime
 from functools import wraps
 
 # NOTE: must match NUMBER_OF_QUEUES in pyQserver.py
 NUMBER_OF_QUEUES = 10
 
-# socket.setdefaulttimeout() is process-wide; serialize connect() calls so two
-# threads can't clobber each other's timeout/restore.
-_connect_lock = threading.Lock()
+class ConnectTimeout(Exception):
+    """The server did not answer in time."""
+
+def run_with_timeout(func, timeout):
+    """
+    Run func() on a helper thread and wait at most `timeout` seconds.
+    Raises ConnectTimeout if it is still running, or whatever func() raised.
+
+    multiprocessing always uses blocking sockets, so a socket timeout has no
+    effect on it. A call that never returns is left behind on its daemon thread.
+    """
+    errors = []
+    def work():
+        try:
+            func()
+        except Exception as exc:
+            errors.append(exc)
+    worker = threading.Thread(target=work, daemon=True)
+    worker.start()
+    worker.join(timeout)
+    if worker.is_alive():
+        raise ConnectTimeout()
+    if errors:
+        raise errors[0]
 
 # ---------------------------------------------------------------------------
 # Shared functions
@@ -129,20 +154,17 @@ class LabVIEWQueueClient:
                 address=(ip, port),
                 authkey=authkey.encode("utf-8"),
             )
+            # proves the server is there, answering, and accepts our key
+            run_with_timeout(mgr.connect, timeout)
+
+            # The proxies must be created on THIS thread: each thread gets its
+            # own socket, and this is the thread that will use them.
             qbuffer = []
-            with _connect_lock:
-                old_to = socket.getdefaulttimeout()
-                socket.setdefaulttimeout(timeout)
-                try:
-                    mgr.connect()
-                    # creating each proxy also talks to the server, so keep it under the timeout
-                    for qi in range(NUMBER_OF_QUEUES):
-                        isok, que_i = self._get_queue_dynamically(mgr,f"lv_que_{qi}")
-                        if isok != True:
-                            return gen_resp(False,err_code="queue in-id",err_msg=f"failed to find queue id 'lv_que_{qi}'"), return_values
-                        qbuffer.append(que_i)
-                finally:
-                    socket.setdefaulttimeout(old_to)
+            for qi in range(NUMBER_OF_QUEUES):
+                isok, que_i = self._get_queue_dynamically(mgr,f"lv_que_{qi}")
+                if isok != True:
+                    return gen_resp(False,err_code="queue in-id",err_msg=f"failed to find queue id 'lv_que_{qi}'"), return_values
+                qbuffer.append(que_i)
 
             # commit state only once everything succeeded
             self._manager  = mgr
@@ -155,6 +177,12 @@ class LabVIEWQueueClient:
             self.connected    = True
             return gen_resp(True), return_values
 
+        except ConnectTimeout:
+            return gen_resp(False,err_code="timeout",
+                            err_msg=f"no answer from {ip}:{port} within {timeout} s"), return_values
+        except AuthenticationError as e:
+            return gen_resp(False,err_code="auth_failed",
+                            err_msg=f"{ip}:{port} rejected the password ({e})"), return_values
         except Exception as e:
             print(f"Connection failed: {e}")
             return gen_resp(False,err_code="Connection failed",err_msg=str(e)), return_values
@@ -184,6 +212,15 @@ class LabVIEWQueueClient:
     def disconnect(self):
         """Best-effort cleanup. Safe to call repeatedly. Never raises."""
         return_values = {} #None
+        self.reset_connection()
+        # By default each discarded proxy phones the server to say goodbye. If
+        # the server is gone that costs ~2 s per queue on Windows, so skip it
+        # (harmless: the server keeps its queues for its whole lifetime).
+        for q in self.qbuffer:
+            try:
+                q._close.cancel()
+            except AttributeError:
+                pass
         self.connected = False
         self.qout_id    = None
         self.queue_out = None
@@ -228,7 +265,7 @@ class LabVIEWQueueClient:
 # ===========================================================================
         
 # PY-LABVIEW-FUNCTIONS
-# used by LABVIEW to interact with the Lbv_Global_Que object
+# used by LABVIEW to interact with the LabVIEWQueueClient object
 
 def ObjInitialize():
     client_obj = LabVIEWQueueClient()
