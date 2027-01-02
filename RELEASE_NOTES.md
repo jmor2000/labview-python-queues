@@ -7,6 +7,7 @@ Version 2 grows the original two-queue bridge into a shared service with 10 queu
 
 ## What's new
 
+- **Repo name Change**, to avoid confusion with other plugins called "python-bridge-for-labview" this project/repo has been renamed "Labview-Python-Queues"
 - **10 shared queues**, up from 2, so you can give each Python service its own queue.
 - **A background queue service.** The first Python app starts it, other apps join it, and it keeps running when they close. Apps can restart without losing waiting messages.
 - **Python logs in LabVIEW.** The new `SharedLog` shows log messages in the Python terminal and sends them to LabVIEW.
